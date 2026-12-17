@@ -1,7 +1,8 @@
 # Dynamical Mordell–Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Release:** `v1` (December 17, 2026)  
+**Zenodo Concept DOI:** [10.5281/zenodo.25319864](https://doi.org/10.5281/zenodo.25319864)
 
 This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Dynamical Mordell–Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension*.
 
