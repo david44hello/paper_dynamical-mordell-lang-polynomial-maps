@@ -1,0 +1,489 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Dynamical Mordell--Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+
+\title[Dynamical Mordell--Lang for almost all polynomial maps]{Dynamical Mordell--Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37P55; Secondary 37P05, 37P35, 11B37}
+\keywords{dynamical Mordell--Lang conjecture, polynomial maps, very general endomorphisms, orbit density, Skolem--Mahler--Lech theorem, periodic points, monodromy}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+For every dimension $n$ and every degree $d$ at least two, we prove the dynamical Mordell--Lang conjecture for a very general polynomial self-map of complex affine $n$-space. In fact every infinite subset of any single orbit is Zariski dense. The starting point and the subvariety are arbitrary, with no independence from the coefficients. More generally, suppose the leading forms induce a very general endomorphism at infinity and the polynomial map varies in moduli over the field of those forms. Then the return times to every closed subvariety are a finite union of arithmetic progressions and a finite set.
+
+The polynomial locus has a totally invariant hyperplane, so the theorem for generic projective endomorphisms does not apply to the ambient map. We use it on the space of directions. At a place of escape, the normal coordinate contracts superexponentially. Near a periodic direction we linearize the tangential dynamics over a power series ring and apply the Skolem--Mahler--Lech theorem to the first nonzero coefficient. If no place sees escape, the orbit lies in a bounded space of sections. The finite equivalence relation defined by evaluation then descends to the constants in the dense case. A monodromy argument for affine periodic points rules out proper periodic subvarieties of positive dimension for the very general map. Key steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Lean 4 verifies selected steps of the proofs. Theorem A is proved in dimension one and stated, but not proved, in higher dimensions; Theorem B is not formalized. Checked with lake comparator using nanoda 0.4.32. The verified steps include Lemma 4.1, Lemma 4.2 and the test along one progression in Section 4.4 (both assuming the Skolem--Mahler--Lech theorem [D, Theorem 1.1]), the root choices of Section 5.2, and the counting bounds in (25) given the fixed-point counts. Lean source: \url{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1/lean}}
+
+\section{Introduction}
+
+\begin{itemize}
+\tightlist
+\item
+  We prove the dynamical Mordell--Lang conjecture throughout the very general locus of the full space of polynomial maps of given degree. For an infinite orbit the return set to any proper closed subset is finite.
+\item
+  We prove the return-time conclusion also when only the map at infinity is generic and the extension to projective space varies in moduli over the field of the leading forms. In this setting even an invariant line can occur.
+\item
+  We prove transitivity of monodromy on affine points of each exact period in the polynomial family. All deformations in this argument keep the hyperplane at infinity totally invariant.
+\end{itemize}
+
+Write \(\mathbb N=\{0,1,\ldots\}\) and let \(f^j\) denote iteration. For a point \(x\) and a closed subvariety \(Z\), put
+\[
+ \mathcal O_f(x)=\{f^j(x):j\in\mathbb N\},\qquad
+ N_f(x,Z)=\{j\in\mathbb N:f^j(x)\in Z\}.
+ \tag{1}
+\]
+A subvariety is closed and reduced and may be reducible. The dynamical Mordell--Lang conjecture in characteristic zero, in the form for morphisms, predicts that \(N_f(x,Z)\) is a finite set together with finitely many progressions \(a+b\mathbb N\), \(a\ge0\), \(b>0\). Either part can be empty. For an infinite orbit the iterates are distinct, so this agrees with the formulation by intersections with suborbits. For a finite orbit the conclusion holds by eventual periodicity.
+
+Fix integers \(n\ge1\), \(d\ge2\). Use all coefficients of all monomials of degree at most \(d\) in each of \(n\) coordinates as parameters. The maps of degree exactly \(d\) form an open subset \(\mathcal P_{n,d}\) of this affine space over \(\mathbb Q\). We use \emph{very general} to mean outside a countable union of proper closed subvarieties. In Theorem A one can take the exceptional set to be the union of all proper closed subsets defined over \(\overline{\mathbb Q}\). In particular, the exceptional set is independent of both \(x\) and \(Z\).
+
+\begin{stmt}{Theorem A}
+Let \(f\) be a very general point of \(\mathcal P_{n,d}(\mathbb C)\). For every \(x\in\mathbb A^n(\mathbb C)\) every infinite subset of \(\mathcal O_f(x)\) is Zariski dense in \(\mathbb A^n\). In particular the dynamical Mordell--Lang conjecture holds for \(f\) and all closed targets.
+\end{stmt}
+
+Write
+\[
+ f=F+\sum_{i=0}^{d-1} f_i,\qquad
+ h[Y:U]=\left[F(Y)+\sum_{i=0}^{d-1}f_i(Y)U^{d-i}:U^d\right],
+ \tag{2}
+\]
+where \(F\) and \(f_i\) are tuples of forms of degrees \(d\) and \(i\). Call \(f\) \emph{regular} if \(F^{-1}(0)=\{0\}\). These maps form a nonempty open \(\mathcal R_{n,d}\) by the resultant criterion and the example of coordinatewise powering. Then \(h\) is an endomorphism of \(\mathbb P^n\), extending \(f\), and \(H=\{U=0\}\) is totally invariant. Write \(g=h|_H=[F]\). The morphism \(h\) is finite and surjective since \(h^*\mathcal O(1)=\mathcal O(d)\) is ample. In particular \(f\) is finite and surjective by restriction over the affine chart.
+
+For \(n\ge2\) say that \(g\) is \emph{generic} if some projective conjugate represents the generic point over \(\mathbb Q\) of the space of degree \(d\) endomorphisms of \(\mathbb P^{n-1}\), as in \cite[{Definition 3.1}]{F}. Thus a very general point of that space is generic. Define
+\[
+ k_0=\overline{\mathbb Q(\text{coefficients of }F)}\ \subset\ \mathbb C,\qquad
+ [h]\in M_{n,d}(\mathbb C).
+ \tag{3}
+\]
+Here we take the algebraic closure inside \(\mathbb C\) and include the actual coefficients, with their common scale. The moduli space \(M_{n,d}\) is the affine geometric quotient of projective endomorphisms of degree \(d\) by \(\operatorname{PGL}_{n+1}\) acting by conjugacy \cite[{\S{}3.3, Proposition 10}]{PST}. We may take it over \(\overline{\mathbb Q}\). Its geometric points parametrize the conjugacy orbits (each fibre over a geometric point is a single orbit). Indeed the affine invariant ring commutes with extension of the ground field by flat base change on the kernel defining invariants, and \cite[{\S{}3.3}]{PST} applies over both \(\overline{\mathbb Q}\) and \(\mathbb C\).
+
+\begin{stmt}{Theorem B}
+Let \(n\ge2\) and \(f\in\mathcal R_{n,d}(\mathbb C)\). Suppose that \(g\) is generic and \([h]\notin M_{n,d}(k_0)\). Then \(N_f(x,Z)\) is a finite union of progressions and a finite set for all \(x\in\mathbb A^n(\mathbb C)\) and all closed \(Z\subseteq\mathbb A^n\).
+\end{stmt}
+
+The field condition means that some regular function over \(k_0\) on the quotient takes a transcendental value at \([h]\). It puts no condition on the field of definition of \(x\) or \(Z\). In dimension one the conclusions of both theorems hold for every polynomial of degree \(d\), since a proper closed subset is finite.
+
+\subsection{Variation with the top part fixed}
+
+\begin{stmt}{Lemma 1.1}
+If the coefficients parametrizing \(f\) are algebraically independent over \(\overline{\mathbb Q}\), then the hypotheses of Theorem B hold for \(n\ge2\).
+\end{stmt}
+
+\begin{proof}
+Regularity and genericity of \(g\) follow by dominance of projection to the leading coefficients and then to their projectivization. For any fixed regular \(F\), consider the morphism from the affine space of lower terms over \(k_0\) to \(M_{n,d}\). On the line of maps
+\[
+ f_t(Y)=F(Y)+tY
+ \tag{4}
+\]
+the origin is fixed and the trace of its differential is \(nt\). Every projective endomorphism of degree \(d\) has only finitely many fixed points. Indeed on a curve of fixed points \(\mathcal O(1)\) and \(\mathcal O(d)\) would have equal degree, which is impossible. Conjugation preserves the set of traces at the fixed points. Thus the line has nonconstant image, and some regular function on the affine quotient pulls back to a nonconstant polynomial in the lower coefficients. Their algebraic independence over \(k_0\) gives the assertion.
+\end{proof}
+
+The same line shows why the two conclusions differ. Take \(F\) with \(g\) generic and take \(t\) transcendental over \(k_0\). Then (4) satisfies Theorem B. By the proof of Lemma 2.1 with \(b=1\), the fixed scheme of \(g\) is finite \'etale of degree \((d^n-1)/(d-1)\). Indeed this is the count for coordinatewise powering, obtained by normalizing the first nonzero entry to one and allowing each later entry to be any root of \(z^d=z\). Conjugacy preserves the count. As \(k_0\) is algebraically closed, take such a fixed point over \(k_0\) and rescale its representative \(v\) so that \(F(v)=v\). The invariant line \(s\mapsto sv\) carries the map \(s\mapsto s^d+ts\). Starting at \(1\) gives polynomials in \(t\) of unbounded degrees, as all their coefficients are nonnegative integers and the degree at least multiplies by \(d\) after the first step. This infinite orbit is contained in a proper closed subset.
+
+\subsection{Context and comparison}
+
+For the conjecture see Ghioca and Tucker \cite[{\S{}1}]{GT} and the discussion of Denis and Ghioca--Tucker in \cite[{\S{}1}]{F}. Ghioca and Tucker also give a local criterion near an indifferent periodic point \cite[{\S{}1}]{GT}. In our local problem one eigenvalue is zero. We retain a separate rapidly contracting coordinate and linearize only the tangential coordinates. Xie proved the affine plane case over the algebraic numbers \cite{X1} and extended it to the complex affine plane \(\mathbb A^2_{\mathbb C}\) \cite{X2}. Thus the new range for the return-time problem here starts in dimension three.
+
+Xie \cite[{\S{}5}]{X3} studies invariant germs at infinity and bounds degrees of periodic affine curves under nonsingularity conditions there (see also \cite[{\S{}1.4}]{X3} for the related nonsingular locus). Yang and Zheng \cite[{Theorem 1.7}]{YZ1} treat curves under a degree gap and multiplicity hypothesis. Their \cite[{Theorem 1.4}]{YZ2} treats curve targets (\(\dim Z=1\)) when at each periodic cycle at infinity the geometric mean of the local multiplicities is less than \(d\), which holds for generic \(g\) by Lemma 2.1 below. Here we allow targets of every dimension (in particular \(\dim Z\ge2\) in ambient dimension \(n\ge3\)). Our variation hypothesis is additional, and we do not obtain the results for arbitrary leading maps in those works.
+
+The geometric dynamical Northcott theorem of Gauthier and Vigny \cite[{\S{}1}]{GV} relates bounded degree to isotrivial dynamics on a periodic locus. Section 3 gives a direct algebraic proof of the escape implication we need. Its key feature for the maps (2) is that the boundary of a bounded family of iterates consists of constant tuples. None of the results cited in this subsection for comparison is needed in the proof.
+
+\subsection{Plan}
+
+Theorem 1.1 of \cite{F} gives precisely the strong density conclusion for generic projective endomorphisms. For \(n\ge2\), the totally invariant \(H\) in (2) precludes genericity of \(h\) by \cite[{Theorem 1.2}]{F}. Instead we use \cite{F} on \(H\) twice. First we control the dimensions of orbit closures. Then, at a place where a dense orbit escapes, we control its reductions on \(H\). A wandering reduction is handled directly by \cite{F}. For a periodic reduction we work in the full formal neighbourhood. There are two different rates in this neighbourhood. The tangential dynamics preserve valuations in suitable coordinates, while the normal valuation grows at least geometrically. Section 4 uses this difference to test an arbitrary equation one coefficient at a time. This proves Theorem B. In \S{}5 we adapt the periodic monodromy method of \cite[{\S{}3}]{F} to the affine family to deduce Theorem A.
+
+\section{Dynamics at infinity}
+
+Throughout the proof \(n\ge2\). A point is \emph{wandering} if it has infinite orbit. A subvariety is \emph{periodic} if some positive iterate maps it onto itself. For a periodic point the least positive return time is its exact period, and the eigenvalues of the derivative of the first return are its multipliers.
+
+\subsection{Multipliers at every period}
+
+\begin{stmt}{Lemma 2.1}
+Let \(G\) be a generic endomorphism of degree \(d\) on \(\mathbb P^m\) in characteristic zero, \(m\ge1\). At every point of exact period \(b\), the \(m\) multipliers \(\lambda_i\) are nonzero and multiplicatively independent. In particular the derivative of any return is diagonalizable, and no nontrivial Laurent monomial in the \(\lambda_i\) is a root of unity.
+\end{stmt}
+
+\begin{proof}
+We can conjugate and work at the generic point of the parameter space over \(\overline{\mathbb Q}\). Fix \(b\). In a neighbourhood of the coordinatewise power map the scheme of fixed points of the \(b\)-th iterate is finite \'etale over this space. Indeed all fibres are finite by the ample bundle argument of Lemma 1.1 and the projection is proper. At the power map each fixed point in a standard chart has entries zero or \((d^b-1)\)-st roots of unity. The derivative of the iterate there has entries \(0\) or \(d^b\) on the diagonal and zero off it. Thus the fixed point equations have invertible Jacobian in the point variables, and one can remove the closed image of the non-\'etale locus. Restrict also to the corresponding opens for all divisors of \(b\). The smaller fixed point covers are open and closed in this cover, as closed immersions between finite \'etale covers. This gives a finite \'etale cover of exact period \(b\).
+
+This last cover is irreducible by \cite[{Proposition 3.3}]{F}, since it has transitive geometric monodromy and smooth base. For \(b=1\), a case left to the reader in \cite{F}, one sees irreducibility directly by first choosing a point. The condition of fixing it imposes \(m\) independent linear conditions on the tuple of forms, giving an open in a projective bundle.
+
+Vanishing of the determinant of the return derivative is closed on the cover. For a nonzero integer vector \(\nu\), write \(\nu=\nu^+-\nu^-\) with disjoint nonnegative parts. The product
+\[
+ \prod_{\sigma\in S_m}
+ \left(\prod_{i=1}^m\lambda_{\sigma(i)}^{\nu_i^+}
+             -\prod_{i=1}^m\lambda_{\sigma(i)}^{\nu_i^-}\right)
+ \tag{5}
+\]
+is a polynomial in the characteristic coefficients of the derivative. Thus it suffices, for each \(b\), to exhibit one point on the cover over some field where the determinant and all these products are nonzero. This checks relations without choosing a global ordering of the eigenvalues.
+
+Take the projective extension of
+\[
+ (z_1,\ldots,z_m)\longmapsto(z_1^d+c_1,\ldots,z_m^d+c_m)
+ \tag{6}
+\]
+with independent indeterminates \(c_i\). The parameter family meets the open just constructed at the origin, so its generic point belongs to it. In coordinate one choose a point of exact period \(b\) and in the others fixed points. The return derivative in this product chart is diagonal, with entries the corresponding one-variable derivative products over \(b\) steps. These choices exist by simple specialization at \(c_i=0\). For example a primitive root of order \(d^b-1\) has period \(b\), since no smaller positive exponent gives a large enough \(d^j-1\) (use \(1\) for order one). Each chosen simple point lifts by \'etaleness, and a shorter period on the lift would specialize to one on the original point.
+
+For a given coordinate take the valuation at \(c_i=\infty\) trivial on the other parameters and extend it to the algebraic closure. In absolute values \(|c_i|>1\). Every member \(z\) of a cycle of \(z\mapsto z^d+c_i\) has \(|z|=|c_i|^{1/d}\). A larger value escapes by powering, and a smaller value maps to \(|c_i|\). The other coordinate cycles are defined over an algebraic extension of a trivially valued field, and no member of those cycles is zero, since \(0\) cannot be periodic for an indeterminate parameter. Thus for the \(b\)-step multipliers we have
+\[
+ |\lambda_i|=|c_i|^{b(d-1)/d}>1,\qquad
+ |\lambda_j|=1\quad(j\ne i).
+ \tag{7}
+\]
+Here \(|d|=1\). Varying the valuation proves independence. This also proves nonvanishing of the determinant and of (5) for the generic map, hence for any conjugate of it over an algebraically closed extension. Raising a relation to a power excludes roots of unity as values of nontrivial monomials. In particular distinct eigenvalues remain distinct under positive powers.
+\end{proof}
+
+\subsection{Nondense orbits}
+
+\begin{stmt}{Lemma 2.2}
+Suppose \(f\) is regular and \(g\) generic. Every proper irreducible periodic affine subvariety has dimension at most one. If \(\mathcal O_f(x)\) is not dense, then \(N_f(x,Z)\) has the asserted form for every \(Z\).
+\end{stmt}
+
+\begin{proof}
+Let \(T\) be a proper irreducible affine subvariety of dimension \(r\ge1\) with \(f^s(T)=T\). Then \(h^s\) maps its projective closure \(\overline T\) onto itself by properness. The boundary \(\overline T\cap H\) is nonempty and pure of dimension \(r-1\) by projective dimension and the principal ideal theorem. As \((h^s)^{-1}(H)=H\) set-theoretically, the boundary maps onto itself by \(g^s\). Its components are permuted. Indeed each maps to a component by finiteness and dimension, and the map on the finite set of components is surjective. Since \(r<n\), the boundary is proper in \(H\). Theorem 1.2 of \cite{F} now forces \(r=1\).
+
+We record a useful fact about tail closures. For a continuous closed self-map of a Noetherian space, the closed sets obtained by taking the closures of successive orbit tails stabilize. The stabilized set maps onto itself, since a continuous closed map takes closures to closures of images. Its irreducible components are permuted even if their dimensions differ. Each component must be the image of at least one component, by irreducibility and the finite union of closed images. There are exactly as many source components as target components, so all are used once.
+
+Apply this fact to \(f\). We can assume the orbit is infinite. The stabilized closure is proper, and each component is a point or a curve. After dropping a finite initial segment, split time into progressions modulo a common return period of all the components. Each resulting suborbit lies in a fixed component, necessarily a curve since the points are distinct. Its intersection with \(Z\) is either the whole suborbit or finite. This proves the claim.
+\end{proof}
+
+The remaining issue for Theorem B is consequently an arbitrary dense orbit. The next section produces a place adapted to this orbit, with residue field of characteristic zero.
+
+\section{Escape over a function field}
+
+Here the leading forms are constant. We prove the escape statement for any such regular map, without the genericity assumption on its leading forms. We first isolate the descent argument.
+
+\subsection{A finite relation}
+
+Let \(k\subset\Omega\) be algebraically closed fields of characteristic zero. An object over \(\Omega\) is called constant when it is defined over \(k\) in the specified model. We use two facts about reduced closed subvarieties of constant varieties. The closure of a set of \(k\)-points is constant, and images of constant projective varieties under constant morphisms are constant. For the first assertion, on affine charts expand any equation in a finite \(k\)-linearly independent list of scalars from \(\Omega\). At \(k\)-points each coefficient equation must vanish separately. The second assertion follows from properness and base change, or the first assertion applied to the images of a dense set of \(k\)-points.
+
+\begin{stmt}{Lemma 3.1}
+Let \(P\) be an integral projective variety over \(k\) and let \(\phi:P\to P\) be a surjective morphism with \(\phi^*L\simeq L^{\otimes q}\) for an ample line bundle \(L\) and \(q>1\). Suppose there are a finite surjection \(e:P_\Omega\to\mathbb P^n_\Omega\) and an endomorphism \(h\) of \(\mathbb P^n_\Omega\) of degree at least two with
+\[
+ e\circ\phi_\Omega=h^s\circ e,\qquad s\ge1.
+ \tag{8}
+\]
+Then \(h\) is projectively conjugate over \(\Omega\) to an endomorphism over \(k\).
+\end{stmt}
+
+\begin{proof}
+Set \(\psi=\phi\times\phi\). This is a finite polarized endomorphism for the exterior product of \(L\) with itself. Consider the reduced relation
+\[
+ R=(P_\Omega\times_{\mathbb P^n_\Omega}P_\Omega)_{\mathrm{red}}
+   \ \subset\ (P\times P)_\Omega .
+ \tag{9}
+\]
+The relation contains the diagonal of \(P_\Omega\). The product \((P\times P)_\Omega\) is integral because \(P\) is geometrically integral over the algebraically closed field \(k\). Every component of \(R\) has dimension \(n\). Indeed the first projection is finite and \(\dim P=n\). In the other direction the diagonal in \(\mathbb P^n\times\mathbb P^n\) is locally cut out by \(n\) equations. Their pullbacks to the integral \(2n\)-dimensional product give the lower bound by the height theorem. In particular we require neither normality of \(P\) nor flatness of \(e\).
+
+By (8), \(\psi_\Omega(R)\subset R\). Since \(\psi\) is finite, every component maps onto a component. Thus each component is preperiodic under \(\psi\). A periodic component \(B\) is constant. In fact a returning power restricts to a surjective polarized endomorphism of \(B\), so its periodic points are dense by \cite[{Theorem 5.1}]{FD}. Each is periodic in the ambient product, where the fixed scheme of every positive iterate is finite over \(k\) by the ample bundle argument. They are therefore \(k\)-points. Any component eventually mapping to \(B\) is a component of its inverse image under a power of \(\psi\), by finiteness and dimension. The inverse image is constant and its components are constant because \(k\) is algebraically closed. We have proved that \(R\) is constant.
+
+Choose a finite surjection \(e_0:P\to\mathbb P^n\) over \(k\) with the same reduced geometric relation. To see existence, spread \(e\) over an integral finitely generated \(k\)-subalgebra of \(\Omega\), shrinking the base so that the morphism is defined everywhere on the product with \(P\). The locus of positive-dimensional fibres in the target is closed by properness and upper semicontinuity, with closed projection to the base. Remove that projection. The remaining maps are finite and surjective by dimension. Inside the relative product of two copies of \(P\) take the symmetric difference of the equal-image locus and the constant relation just obtained. Its projection is constructible and misses the generic point because equality holds over \(\Omega\). Remove its closure and specialize to a closed point, which is \(k\)-rational.
+
+The reduced image of \((e,e_{0,\Omega})\) in \(\mathbb P^n_\Omega\times\mathbb P^n_\Omega\) is integral. Both projections are proper with finite fibres, since both coordinate maps are finite. In this argument the map from \(P_\Omega\) to the joint image is surjective even after extending algebraically closed fields, by properness. Equality of relations implies that over every geometric point each projection has exactly one geometric point in its fibre. Thus both are finite birational by characteristic zero, and isomorphisms by normality of projective space. We obtain \(e_{0,\Omega}=A\circ e\) with \(A\in\operatorname{PGL}_{n+1}(\Omega)\).
+
+Write \(h'=AhA^{-1}\). The graph of \((h')^s\) is the image of \((e_0,e_0\circ\phi)\) after base extension, by (8) and surjectivity. Hence \((h')^s\) is constant. Its periodic points are dense by \cite[{Corollary 5.3}]{FD} and are all \(k\)-points by finiteness of its fixed schemes. Since \(h'\) commutes with \((h')^s\), it sends these points to points of the same set. Its graph therefore contains a dense set of \(k\)-points and is constant as well. A constant graph defines a morphism over \(k\), since its first projection is an isomorphism after faithfully flat extension.
+\end{proof}
+
+\subsection{Bounded sections}
+
+\begin{stmt}{Proposition 3.2}
+Let \(C\) be a smooth projective integral curve over an algebraically closed field \(k\) of characteristic zero. Set \(K=k(C)\). Let \(f\) be regular over \(K\) with \(F\) defined over \(k\) and \([h]\notin M_{n,d}(k)\). For every \(x\in\mathbb A^n(K)\) with geometrically dense orbit there exists a closed point \(v\) of \(C\) such that the pole orders of the coordinates of \(f^j(x)\) at \(v\) are unbounded as \(j\) varies.
+\end{stmt}
+
+\begin{proof}
+Suppose instead that at each place the pole orders are bounded. Away from the finite set of poles of \(x\) and the coefficients of \(f\), all iterates are integral. We thus have a single effective divisor \(E\) on \(C\) such that every iterate is a \(k\)-point of
+\[
+ V=H^0(C,\mathcal O_C(E))^n\subset K^n .
+ \tag{10}
+\]
+We identify sections with functions with poles bounded by \(E\) and use \(V\) also for the corresponding affine space over \(k\). Choose \(E'\ge E\) large enough that every degree \(i\) term evaluated on such sections has poles bounded by \(E'\). For example take \(dE\) plus a common effective bound on the coefficient poles. With \(V'=H^0(C,\mathcal O_C(E'))^n\), substitution defines a polynomial map \(V\to V'\) over \(k\), by multilinearity of section multiplication. Its top part is \(v\mapsto F(v)\).
+
+Compactify to \(\mathbb P(V\oplus k)\) in the convention of lines. Homogenizing as in (2) gives a morphism
+\[
+ \Phi:\mathbb P(V\oplus k)\longrightarrow\mathbb P(V'\oplus k),
+ \qquad [v:0]\longmapsto[F(v):0]\ \text{at infinity}.
+ \tag{11}
+\]
+The common projective zero scheme of \(F\) over \(k\) is empty and stays empty over \(K\). Thus every nonzero tuple \(v\in V\subset K^n\) has \(F(v)\ne0\). This excludes all \(k\)-points of the putative base locus at infinity, so it is empty. The pullback of the hyperplane bundle is \(\mathcal O(d)\) on the source.
+
+Let \(W\) be the stabilized closure of the tails of the section orbit in \(\mathbb P(V\oplus k)\) over \(k\), with reduced structure. Viewing both spaces in (11) inside the larger one by the linear inclusion on the source, we have \(\Phi(W)=W\). Indeed the image of each tail closure is the closure of the next tail by properness. The resulting self-map is finite by ampleness and permutes components as in Lemma 2.2. Every component meets the affine chart, since the tail itself lies there and is dense.
+
+\textbf{Boundary claim.} In the hyperplane at infinity every point of \(W\) lies in the linear subspace of constant tuples \(\mathbb P(k^n)\subset\mathbb P(V)\). This inclusion persists under base change.
+
+It suffices to check \(k\)-points. For \([v:0]\in W(k)\) the tuple \(F^j(v)\) belongs to \(V\) for all \(j\), since each projective iteration in (11) has a representative in \(V\) and the possible scaling is in \(k^\times\). If the greatest pole order of the coordinates at a place is \(a>0\), multiply \(v\) by the \(a\)-th power of a local parameter to obtain an integral tuple with nonzero reduction. The image of that reduction under \(F\) is nonzero, so the greatest pole order of \(F(v)\) is exactly \(da\). Iteration contradicts (10). Thus \(v\) has no poles anywhere, proving the claim by completeness of \(C\). The linear equations of the subspace hold on the reduced boundary, hence on all its geometric points.
+
+\subsection{Evaluation and the choice of constants}
+
+Evaluation at the generic point of \(C\) is the \(K\)-linear map
+\[
+ V\otimes_k K\longrightarrow K^n,\qquad
+ \sum_\ell v_\ell\otimes a_\ell\longmapsto \sum_\ell a_\ell v_\ell .
+ \tag{12}
+\]
+On the constant subspace after extension it is an isomorphism. Append the identity on the homogenizing coordinate. The resulting linear projection is a morphism \(e:W_K\to\mathbb P^n_K\) because the only possible base points would be on the boundary and the claim excludes those. It is finite by the pullback of \(\mathcal O(1)\), which is the hyperplane bundle on \(W_K\). It is surjective because its image contains the dense orbit tail. More precisely, even after geometric base change the tail is dense in the target, since removing finitely many points preserves density in a positive-dimensional irreducible variety.
+
+By section substitution, \(e\circ\Phi_K=h\circ e\) on \(W_K\). The identity holds on the affine part by evaluation of products and extends across the boundary by density. Some irreducible component \(P\) of \(W\) maps onto projective space after base change. Indeed the finitely many components over \(k\) remain irreducible and their images cover the target. Choose \(s>0\) returning \(P\) to itself. Then \(\phi=\Phi^s|_P\) is polarized with \(q=d^s\) and (8) holds over \(\Omega=\overline K\). Lemma 3.1 implies that \([h]\) is a \(k\)-point, a contradiction. This proves Proposition 3.2.
+\end{proof}
+
+\begin{stmt}{Corollary 3.3}
+Under the hypotheses of Theorem B, given a dense orbit and a target \(Z\), all the data can be put over a field \(K=k(C)\subset\mathbb C\) as in Proposition 3.2, with \(k_0\subseteq k\) and a place of unbounded pole orders.
+\end{stmt}
+
+\begin{proof}
+Adjoin to \(k_0\) the coefficients of \(f\), the coordinates of \(x\) and the coefficients of finitely many equations for \(Z\). Choose a regular function over \(k_0\) on moduli whose value \(\tau\) at \([h]\) is transcendental over \(k_0\), and include this value. Extend \(\tau\) to a transcendence basis of the resulting finitely generated field over \(k_0\). Adjoin just the other basis elements to \(k_0\) and take the algebraic closure of that field inside \(\mathbb C\) to obtain \(k\). Then \(\tau\) is transcendental over \(k\), and adjoining all the data to \(k(\tau)\) gives a finite extension \(K\) of \(k(\tau)\). Take its smooth projective model over \(k\). The leading forms are constant and \([h]\) remains nonconstant by the choice of \(\tau\). Density over \(\mathbb C\) implies geometric density over \(K\). Proposition 3.2 applies.
+\end{proof}
+
+All incidence tests on this orbit are equalities over \(K\). They are unchanged by embedding \(K\) in its completion. In particular the freedom to absorb parameters into \(k\) entails no specialization of the point or the target.
+
+\section{The orbit near infinity}
+
+\subsection{Integral coordinates and wandering directions}
+
+Use Corollary 3.3. Let \(\pi\) be a local parameter at the chosen place. Since the curve is smooth and the residue field is \(k\), the completed local ring and its fraction field are \(R=k[[\pi]]\) and \(L=k((\pi))\). Use the valuation \(v\) with \(v(\pi)=1\), \(v(0)=+\infty\). Choose \(N\ge1\) so large that all coefficients of \(\pi^{N(d-i)}f_i\) lie in \(R\) for \(i<d\). In the coordinates \(y=\pi^N x\), an integral presentation of the conjugated map is
+\[
+ [Y:U]\longmapsto
+ \left[F(Y)+\sum_{i<d}\pi^{N(d-i)} f_i(Y) U^{d-i}:
+                 \pi^{N(d-1)} U^d\right].
+ \tag{13}
+\]
+We denote it by \(T\) over \(L\). Here the factor on the last coordinate results from clearing the common scale after forming \(\pi^N f(\pi^{-N}y)\). We use this presentation only where it gives a morphism over \(R\).
+
+At some time the scaled affine orbit has a coordinate of negative valuation, by the unboundedness of pole orders. Start the tail there and use homogeneous representatives with integral coordinates and at least one unit. Write them as \([Y_j:U_j]\), \(j\ge0\). Initially \(v(U_0)>0\) and some entry of \(Y_0\) is a unit. Whenever these conditions hold, the vector on the right of (13) still has a unit entry, since \(F\) has no common projective zero over the residue field. In particular (13) defines a morphism near the entire special-fibre hyperplane. We obtain
+\[
+ v(U_{j+1})=d\,v(U_j)+N(d-1),\qquad
+ p_{j+1}=g(p_j),\qquad p_j=[Y_j\bmod\pi]\in H(k).
+ \tag{14}
+\]
+The value of \(v(U_j)\) is independent of unit rescaling. Every \(U_j\) is nonzero because the points are affine over \(L\).
+
+Suppose \(p_0\) is wandering. For a proper nonempty \(Z\) take any nonzero equation in the scaled affine coordinates, of degree \(r>0\). Homogenize and multiply by a scalar so the part of degree \(r\) in \(Y\) is integral with nonzero reduction. Coefficients of the other terms can have negative valuations, but these terms are divisible by \(U\). Thus by (14) they all vanish modulo \(\pi\) sufficiently far along the orbit. All sufficiently late hits reduce into the zero set of a single nonzero form on \(H\). This is impossible for infinitely many hits by \cite[{Theorem 1.1}]{F}, since the \(p_j\) are distinct. We may apply that theorem over \(\mathbb C\) to the points and equation over \(k\subset\mathbb C\).
+
+It remains to handle an eventually periodic sequence of directions. Drop another finite segment and take progressions of step the exact period \(b\). Each progression reduces to a fixed point \(p\) of \(g^b\) of exact \(g\)-period \(b\).
+
+\subsection{Linearization in the tangential coordinates}
+
+Choose a standard chart \(Y_i\ne0\) containing \(p\) and set \(u=U/Y_i\). Use \(m=n-1\) coordinates \(z\) on the hyperplane, translated so the constant lift of \(p\) has \(z=0\). All points reducing to \(p\) are in this chart with \((z,u)\in(\pi R)^{m+1}\). At each intermediate direction use a chart with nonzero distinguished coordinate there. The corresponding denominator of (13) is a unit at the centre modulo \(\pi\). Its reciprocal therefore gives a power series with coefficients in \(R\), converging on the whole residue ball. On \(u=0\) each such chart map is the expression for \(g\) with coefficients in \(k\). In particular it takes the constant lift of the centre to that of the next centre. The return \(T^b\) has the form
+\[
+ S(z,u)=\bigl(B(z,u),u^D C(z,u)\bigr),\qquad
+ D=d^b,\qquad B(0,0)=0
+ \tag{15}
+\]
+over \(R[[z,u]]\), since every intermediate normal component is divisible by the \(d\)-th power of the previous one. The power series \(B(z,0)\) represents \(g^b\) at \(p\) over \(k\).
+
+By Lemma 2.1 we may diagonalize the tangential derivative over \(k\), obtaining \(A=\operatorname{diag}(\lambda_1,\ldots,\lambda_m)\). Indeed its entries belong to the algebraically closed field \(k\), and the distinctness and independence tested over \(\mathbb C\) hold in \(k\). If the linear part of \(B\) is \(Az+cu\), \(c\in R^m\), use the new coordinates \(z+A^{-1}cu,u\). In these coordinates the tangential linear part is \(Az\) alone, since the new output correction involves the normal component, of order at least two. Retain the notation (15).
+
+\begin{stmt}{Lemma 4.1}
+There is a change of coordinates \((z,u)\mapsto(w(z,u),u)\) over \(R\) tangent to the identity in these coordinates, with
+\[
+ w\circ S=A w.
+ \tag{16}
+\]
+Both the change and its inverse converge and give inverse bijections on \((\pi R)^{m+1}\).
+\end{stmt}
+
+\begin{proof}
+Write \(w_i=z_i+\sum_{|\alpha|+r\ge2} a_{i,\alpha,r}z^\alpha u^r\), where \(\alpha\in\mathbb N^m\) and \(r\in\mathbb N\). Solve (16) in increasing total degree \(\ell\). In degree \(\ell\) new coefficients on the left occur only through substitution of the linear map \((Az,0)\). For a pure tangential monomial \(z^\alpha\) of that degree, the factor multiplying the unknown on moving the right side to the left is
+\[
+ \lambda^\alpha-\lambda_i,\qquad
+ \lambda^\alpha=\prod_{j=1}^m\lambda_j^{\alpha_j}.
+ \tag{17}
+\]
+It belongs to \(k^\times\) for \(\ell\ge2\) by Lemma 2.1.
+
+For clarity, fix \(z^\alpha u^a\) with \(a\ge1\) and \(|\alpha|+a=\ell\). A term of \(w_i\) with index \((\beta,r)\) on the left contributes only via \(B^\beta u^{Dr} C^r\). For \(r\ge1\) this requires \(r\le a/D<a\) and \(|\beta|+Dr\le\ell\), hence \(|\beta|+r<\ell\). For \(r=0\), producing positive \(u\)-degree requires at least one nonlinear term of \(B\) because its linear part is \(Az\). Thus \(|\beta|<\ell\) also in this case. The only occurrence of the new unknown is consequently on the right, and its factor after subtraction is \(-\lambda_i\in k^\times\).
+
+These units have valuation zero at every step. All coefficients therefore lie in \(R\) by recursion. The formal inverse has coefficients in \(R\) by its identity linear part, or by the same degree recursion for inversion. On a tuple in \((\pi R)^{m+1}\) each term of degree \(\ell\) has valuation at least \(\ell\), so convergence, composition and the asserted inverse identities follow by completeness.
+\end{proof}
+
+Write \((w_j,u_j)\) for the resulting coordinates on one return progression, indexed from the new tail by \(j\in\mathbb N\). The distinguished \(Y_i\) is a unit in each representative reducing to \(p\), so \(v(u_j)=v(U_{bj})\) with this indexing. By (14) and (16) we have
+\[
+ w_j=A^j w_0,\qquad
+ 0\ne u_j\in\pi R,\qquad v(u_j)\ge D^j v(u_0).
+ \tag{18}
+\]
+No other condition on the transformed normal coordinate is required.
+
+\subsection{The first nonzero coefficient}
+
+\begin{stmt}{Lemma 4.2}
+Suppose (18) holds with \(w_0\in(\pi R)^m\) and \(\lambda_1,\ldots,\lambda_m\in k^\times\) multiplicatively independent. For any \(Q\in R[[w,u]]\), either \(Q(w_j,u_j)=0\) for every \(j\) or this equality holds for only finitely many \(j\).
+\end{stmt}
+
+\begin{proof}
+Set to zero the coordinates with \(w_{0,i}=0\), which stay zero. Write the resulting series as
+\[
+ \sum_{a\ge0} u^a H_a(w)
+ \tag{19}
+\]
+in the remaining variables. If this series is zero, we have the first alternative. Otherwise take the least \(a\) with \(H_a\ne0\) and write \(H_a(w)=\sum_\alpha c_\alpha w^\alpha\). For each nonzero \(c_\alpha\) put \(s_\alpha=v(c_\alpha w_0^\alpha)\). These are finite and at least \(|\alpha|\). Let \(s\) be their minimum and \(I\) the nonempty finite set attaining it. Since each \(\lambda_i\) is a unit,
+\[
+ \pi^{-s}H_a(w_j)\bmod\pi
+    =\sum_{\alpha\in I} b_\alpha(\lambda^\alpha)^j,\qquad
+ b_\alpha=\overline{\pi^{-s} c_\alpha w_0^\alpha}\in k^\times .
+ \tag{20}
+\]
+Here a bar means reduction. This calculation works also when no tangential variables remain, with just the empty monomial of value one.
+
+The sequence on the right is a linear recurrence over \(k\), annihilated by \(\prod_{\alpha\in I}(\mathcal S-\lambda^\alpha)\) for the forward shift \(\mathcal S\). By the characteristic-zero Skolem--Mahler--Lech theorem (Lech\textquotesingle s theorem, as recalled in \cite[{Theorem 1.1}]{D}), infinitely many zeros would include a progression \(j_0+e\mathbb N\) with \(e>0\). The numbers \((\lambda^\alpha)^e\), \(\alpha\in I\), are pairwise distinct by independence. The first \(|I|\) equations on that progression then give an invertible Vandermonde system with unknowns \(b_\alpha(\lambda^\alpha)^{j_0}\), all nonzero. This is impossible. We conclude that \(v(H_a(w_j))=s\) for all sufficiently large \(j\).
+
+Divide the evaluation of (19) by \(u_j^a\), which is allowed by (18). All remaining terms of strictly positive \(u_j\)-degree have sum of valuation at least \(v(u_j)\), eventually greater than \(s\). In particular for all sufficiently large \(j\),
+\[
+ v(Q(w_j,u_j))=a\,v(u_j)+s .
+ \tag{21}
+\]
+This proves the second alternative.
+\end{proof}
+
+\subsection{Proof of Theorem B}
+
+By Lemma 2.2 we can take the orbit dense. Choose \(K\) and the place by Corollary 3.3. The empty and full targets are immediate. For every remaining target the wandering-direction case was proved in \S{}4.1. In the other case use the finitely many progressions there.
+
+On each progression take finitely many polynomial equations defining the scaled target over \(L\), homogenize each in \((Y,U)\) and divide by the corresponding power of \(Y_i\) in the chart of \S{}4.2. This tests the original equations exactly because \(U\) and \(Y_i\) are nonzero along the progression. Multiplying by suitable nonzero powers of \(\pi\) to make the coefficients integral, translating, performing the two linear changes and substituting the inverse of Lemma 4.1 give a finite list of series in \(R[[w,u]]\). Their evaluations agree with the chart tests up to nonzero factors throughout the progression. Each series either vanishes on it or has only finitely many zeros by Lemma 4.2. Their simultaneous zero set is therefore the whole progression or finite. Reinstating the discarded initial times proves Theorem B. \qed
+
+The choice of progression came entirely from the reduction of the orbit. There was no requirement that the target be smooth at infinity, that it spread with good reduction, or that any putative set of hitting times have positive density.
+
+\section{Affine periodic points and strong density}
+
+In this section the entire polynomial tuple varies. In particular the top part is allowed to move as long as the extension keeps the given hyperplane totally invariant. We work over \(\overline{\mathbb Q}\) and write \(B_0=\overline{\mathbb Q}(\mathcal R_{n,d})\) for the coefficient function field. For an endomorphism \(f\) write \(\operatorname{Per}_b(f)\) for its affine geometric points of \textbf{exact} period \(b\).
+
+\subsection{A cover and two operations}
+
+\begin{stmt}{Proposition 5.1}
+For the generic polynomial map over \(B_0\) and any \(b\ge1\), the absolute Galois group of \(B_0\) acts transitively on \(\operatorname{Per}_b(f)\).
+\end{stmt}
+
+\begin{proof}
+Put \(o(x_1,\ldots,x_n)=(x_1^d,\ldots,x_n^d)\). Work on an open neighbourhood \(U_b\) of \(o\) in \(\mathcal R_{n,d}\) where for every \(r\mid b\) the affine solutions of \(f^r(x)=x\) give a finite \'etale cover of degree \(d^{nr}\). To construct it, homogenize the \(n\) coordinate equations of \(f^r(x)-x\) to degree \(d^r\). On the hyperplane at infinity their common zero condition is \(F^r(Y)=0\), impossible since a nonzero vector remains nonzero under \(F\). Thus the affine fixed scheme is already proper over the parameter space. Its fibres are finite since they are affine and proper. At \(o\) one has \(d^{nr}\) distinct solutions, each simple by the diagonal Jacobian calculation of Lemma 2.1. Removing the closed images of the non-\'etale loci suffices. As before, the exact-period scheme is open and closed in the fixed scheme over \(U_b\).
+
+We shall show that the points of the fibre of this exact-period cover above \(o\) lie in one connected component. This proves transitivity, since each component of a finite \'etale cover of a connected base surjects onto that base, and here a connected cover is integral by smoothness. It suffices to give moves between fibre points that stay in one component. These moves use the unicritical monodromy theorem of Bousch, Lau--Schleicher and Morton as stated in \cite[{Theorem 3.2}]{F}. For \(P_c(z)=z^d+c\) the geometric Galois action over \(\overline{\mathbb Q}(c)\) is transitive on points of each exact period. Consequently, over any open of the parameter line through \(0\) where the fixed schemes for the divisors of \(b\) are finite \'etale, the cover of points of each exact period \(a\mid b\) is connected. This follows from irreducibility of the generic fibre and flatness. Removing more parameter values away from \(0\) preserves that property.
+
+Let \(\xi=(\xi_1,\ldots,\xi_n)\) be a point of exact period \(b\) for \(o\). Its entries have individual periods dividing \(b\).
+
+\textbf{Coordinate move.} Replace \(\xi_i\) by any point of the same exact period under \(z\mapsto z^d\), keeping all other entries fixed. Deform only the \(i\)-th polynomial to \(x_i^d+c\). Intersect the open through \(0\) just described with the inverse image of \(U_b\). Adjoining the specified other entries maps the unicritical exact-period cover over this intersection into the required affine cover. Indeed the period of the tuple is the least common multiple of the individual periods. The image of this connected cover contains both endpoints.
+
+\textbf{Ratio move.} Fix \(j\ne i\) with \(\xi_j\ne0\). Replace \(\xi_i/\xi_j\) by any point of the same exact period under powering, keeping \(\xi_j\) and all coordinates other than \(i\) fixed. Use the family
+\[
+ x_i\longmapsto x_i^d+c x_j^d,\qquad
+ x_\ell\longmapsto x_\ell^d\quad(\ell\ne i).
+ \tag{22}
+\]
+Its leading tuple has no common projective zero. On \(x_j\ne0\) use \(z=x_i/x_j\) in place of \(x_i\). The new coordinate evolves by \(P_c\), independently of the others, and \(x_j\) stays nonzero. Thus the period of the tuple is also the least common multiple of the period of the ratio and those of the unchanged coordinates. The connected cover for the ratio maps in by \(x_i=z\xi_j\), proving the move. In particular, during this move the denominator at time zero is fixed but its own orbit need not be fixed pointwise by powering.
+
+This proof uses only connected images from the two families. It does not require that permutations on several coordinates or on several fibres of a ratio be independently prescribable.
+
+\subsection{Combining periods}
+
+For \(a\ge1\) put \(M_a=d^a-1\). A nonzero point of period \(a\) under powering has order dividing \(M_a\), and any primitive \(M_a\)-th root has period \(a\). The element of order one is \(1\) and has period one. Write
+\[
+ M_a^*=\begin{cases}
+ M_a & \text{if }M_a\text{ is odd},\\
+ M_a/2 & \text{if }M_a\text{ is even}.
+ \end{cases}
+ \tag{23}
+\]
+If a root has order divisible by \(M_a^*\), and is periodic with period \(r\), then \(a\mid r\). In fact \(M_a^*\) divides \(d^r-1\), and the least positive exponent with this property is \(a\). For \(a>1\) this follows from
+\[
+ M_a^*\ \ge\ (d^a-1)/2\ >\ d^{a-1}-1
+ \tag{24}
+\]
+and \(M_a^*\mid d^a-1\), using the multiplicative order. For \(a=1\) the divisibility is automatic, including \(M_a^*=1\).
+
+\textbf{Choice of roots.} Compare \cite[{Lemma 3.4}]{F}, where equal positive \(2\)-adic exponents are excluded. Formula (23) lets us include them. Given a fixed root \(\eta\) of order \(L\) and an integer \(M\ge1\) prime to \(d\), we may choose \(\zeta\) of order \(M\) so that the order of \(\zeta/\eta\) is \(\operatorname{lcm}(M,L)\) or half that integer. Here we only use \(L\) prime to \(d\). Decompose into primary parts. For unequal exponents the quotient has the larger exponent for every choice of primitive part. For equal positive exponents \(e\) at an odd prime \(p\), express the given part as a generator of \(\mu_{p^e}\) raised to a unit exponent. Choose a unit exponent different modulo \(p\) for the new part. Their difference is a unit. At \(2\) with \(e=1\) the two primitive parts cancel. For \(e>1\) add two to the given odd exponent, so the difference has valuation exactly one. Combining these choices gives the assertion, with the loss of a factor of two only at equal positive \(2\)-exponents. The order is unchanged by inverting the quotient.
+
+In particular, with \(M=M_a\) and \(L=M_{a'}\), the ratio has period exactly \(s=\operatorname{lcm}(a,a')\). Its order is divisible by both \(M_a^*\) and \(M_{a'}^*\), so its period is divisible by \(s\) by (23)--(24), and it is fixed by the \(s\)-th iterate of powering. More generally, if \(L\mid M_s\) and we choose a primitive numerator of order \(M_s\) by this rule, the ratio has period \(s\) by the same argument. In this use the denominator is prescribed. The prime-by-prime construction above changes only the numerator.
+
+For \(d=2\) all the \(M_a\) are odd, and \(M_1=1\) gives the unique nonzero fixed entry \(1\). For \(d=3\), \(M_1=2\) can lose its entire factor of two, leaving order one of period one. Also \(M_2=8\) can drop to \(4\), still of period two since \(3\equiv-1\bmod 4\). For the mixed pair \(2,8\) of orders the exponents differ and under this choice of roots the ratio has order \(8\) (note that our prescribed-denominator prime-by-prime construction also covers mixed even orders such as \(d=3\), \(M_2=8\), \(M_1=2\)). These cases include all possible losses for those small periods.
+
+\textbf{Completion of the proof of Proposition 5.1.} First replace all zero entries by \(1\) by coordinate moves, since both have period one. Let the individual periods now be \(a_1,\ldots,a_n\), with least common multiple \(b\). To combine the current period \(a\) of the first entry with the period \(a'\) of another entry, change those entries to primitive roots of orders \(M_a,M_{a'}\) chosen as above. Their ratio has period \(s=\operatorname{lcm}(a,a')\). Keeping the denominator fixed, choose a new numerator of order \(M_s\) with ratio of period \(s\), possible since \(M_{a'}\mid M_s\). A ratio move effects exactly this change. The first entry now has period \(s\). Repetition makes its period \(b\).
+
+To set another entry \(\eta\) equal to \(1\), choose by a coordinate move a new first entry \(\zeta\) of order \(M_b\) such that \(\eta/\zeta\) has period \(b\). This uses the choice of roots with the quotient inverted and \(\operatorname{ord}(\eta)\mid M_b\). The target ratio \(1/\zeta\) also has period \(b\). Apply the ratio move with the first entry as denominator. Previously cleared entries stay equal to \(1\). Finally normalize the first entry to a specified primitive \(M_b\)-th root by a coordinate move. Thus every tuple connects to the same tuple, also when \(b=1\). This proves Proposition 5.1.
+\end{proof}
+
+\subsection{Excluding periodic curves}
+
+\begin{stmt}{Proposition 5.2}
+Suppose the coefficients of \(f\) are algebraically independent over \(\overline{\mathbb Q}\). There is no positive-dimensional proper irreducible periodic subvariety of \(\mathbb A^n_{\mathbb C}\) for \(f\).
+\end{stmt}
+
+\begin{proof}
+Identify \(B_0\) with the field generated by the coefficients over \(\overline{\mathbb Q}\), and take its algebraic closure inside \(\mathbb C\). By Lemmas 1.1 and 2.2 it suffices to exclude a periodic irreducible curve \(T\). Its projective closure is preserved by a power \(h^s\) acting surjectively with polarization factor \(d^s\). By \cite[{Theorem 5.1}]{FD} it contains a dense set of periodic points for that power. The boundary is finite, so \(T\) contains infinitely many affine periodic points of \(f\). Their exact periods are unbounded, since every fixed scheme of an iterate is finite.
+
+Each such point is algebraic over \(B_0\), again by finiteness. Thus \(T\) is defined over \(\overline{B_0}\) by the closure argument of \S{}3.1. Finitely many equations suffice, so it has only finitely many Galois conjugates over \(B_0\). Write \(T_1,\ldots,T_\ell\) for them, viewed over \(\mathbb C\), and \(\Delta\) for the sum of the degrees of their projective closures. By Proposition 5.1, for each exact period \(b\) occurring on \(T\), the union of the \(T_i\) contains every affine point of exact period \(b\). This argument allows the original curve to depend arbitrarily on the coefficients.
+
+For every \(b\) the fixed point count at the generic point is \(d^{nb}\) by the construction of \(U_b\). Consequently
+\[
+ \#\operatorname{Per}_b(f)
+ \ \ge\ d^{nb}-\sum_{\substack{r\mid b\\r<b}}d^{nr}
+ \ \ge\ d^{nb}-b\,d^{nb/2}.
+ \tag{25}
+\]
+On each \(T_i\) some coordinate equation of \(f^b(x)-x=0\) is not identically zero, since the fixed locus is finite. Its homogenization has degree at most \(d^b\) and cuts \(\overline{T_i}\) properly, in at most \((\deg\overline{T_i})d^b\) points by B\'ezout. Summing, the union contains at most \(\Delta d^b\) distinct affine fixed points of \(f^b\). This contradicts (25) along the unbounded sequence of periods since \(n\ge2\).
+\end{proof}
+
+\subsection{Proof of Theorem A}
+
+Take coefficients algebraically independent over \(\overline{\mathbb Q}\). Every infinite orbit is dense. Otherwise its stabilized tail closure would give a positive-dimensional proper periodic component as in Lemma 2.2, contrary to Proposition 5.2. Moreover for every \(a\ge0\) and \(b>0\) the subsequence at times \(a+b\mathbb N\) is dense. Indeed, if its closure were proper, the first \(b\) forward images of that closure, counting the identity, would be closed of dimension less than \(n\) by finiteness. Their union would contain a dense tail, which is impossible.
+
+By Theorem B and Lemma 1.1, infinitely many visits of an infinite orbit to a proper closed set would include an entire such progression. This proves finiteness of the visits. The closure of any infinite subset of the orbit must therefore be all of affine space. The finite-orbit case and dimension one were dealt with in \S{}1. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\renewcommand{\refname}{References: proof inputs}
+\begin{thebibliography}{YZ1}
+
+\bibitem[D]{D} H. Derksen, A Skolem--Mahler--Lech theorem in positive characteristic and finite automata, \emph{Invent. Math.} \textbf{168} (2007), 175--224. We use the classical characteristic-zero theorem stated on p. 176, Theorem 1.1.
+
+\bibitem[F]{F} N. Fakhruddin, The algebraic dynamics of generic endomorphisms of \(\mathbb P^n\), \emph{Algebra Number Theory} \textbf{8} (2014), 587--608.
+
+\bibitem[FD]{FD} N. Fakhruddin, Questions on self maps of algebraic varieties, \emph{J. Ramanujan Math. Soc.} \textbf{18} (2003), 109--122. Numbering as in the author version, arXiv:math/0212208v1.
+
+\bibitem[PST]{PST} C. Petsche, L. Szpiro and M. Tepper, Isotriviality is equivalent to potential good reduction for endomorphisms of \(\mathbb P^N\) over function fields, published article, author version arXiv:0806.1364v2, \S{}3.3.
+
+\end{thebibliography}
+
+\renewcommand{\refname}{References: context and comparison}
+\begin{thebibliography}{YZ1}
+
+\bibitem[GT]{GT} D. Ghioca and T. J. Tucker, Periodic points, linearizing maps, and the dynamical Mordell--Lang problem, \emph{J. Number Theory} \textbf{129} (2009), 1392--1403.
+
+\bibitem[GV]{GV} T. Gauthier and G. Vigny, The geometric dynamical Northcott and Bogomolov properties, author version arXiv:1912.07907v3.
+
+\bibitem[X1]{X1} J. Xie, The dynamical Mordell--Lang conjecture for polynomial endomorphisms of the affine plane, \emph{Ast\'erisque} \textbf{394} (2017), vi+110 pp.
+
+\bibitem[X2]{X2} J. Xie, Around the dynamical Mordell--Lang conjecture, in \emph{Algebraic, Complex, and Arithmetic Dynamics}, Simons Symposia, Springer, 2026, 59--98.
+
+\bibitem[X3]{X3} J. Xie, Algebraicity criteria, invariant subvarieties and transcendence problems from arithmetic dynamics, \emph{Peking Math. J.} \textbf{7} (2024), 345--398.
+
+\bibitem[YZ1]{YZ1} S. Yang and A. Zheng, Local height arguments toward the dynamical Mordell--Lang conjecture, arXiv:2605.11676, version 2 (2026).
+
+\bibitem[YZ2]{YZ2} S. Yang and A. Zheng, On the DML(1) property for regular endomorphisms of affine spaces: multiplicities of points at infinity, arXiv:2610.05850, version 1 (2026).
+
+\end{thebibliography}
+
+\end{document}
