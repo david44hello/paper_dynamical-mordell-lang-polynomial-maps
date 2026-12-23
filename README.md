@@ -1,10 +1,11 @@
 # Dynamical Mordell–Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)  
-**Zenodo Concept DOI:** [10.5281/zenodo.25319864](https://doi.org/10.5281/zenodo.25319864)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Dynamical Mordell–Lang Conjecture Proved for Almost All Polynomial Maps, in Every Dimension*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/PIGGT.NQVNO  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25563227  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25319864  
+**Hexagon:** https://hexagonmath.org/2612.03341  
 
 ## Summary
 
@@ -12,28 +13,14 @@ For every dimension `n >= 1` and every degree `d >= 2`, we prove the dynamical M
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/dynamical_mordell_lang_polynomial_maps_v1.pdf` | Frozen `v1` manuscript PDF (13 pages) |
-| `paper/dynamical_mordell_lang_polynomial_maps.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`DMLPoly`, `38` unconditional `PROVED` + `2` conditional `PROVED GIVEN` = `40` mapped declarations across `23` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/dynamical_mordell_lang_polynomial_maps_v2.pdf` — Frozen `v2` manuscript PDF (13 pages).
+- `paper/dynamical_mordell_lang_polynomial_maps_v2.tex` — Standalone public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`38` unconditional `PROVED` + `2` conditional `PROVED GIVEN` = `40` mapped declarations, `0` custom axioms; Theorem A proved in dimension one and stated in higher dimensions; Theorem B kept in paper):** Selected steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including Theorem A in dimension one and its reductions, Lemma 4.1, Lemma 4.2 and the test along one progression in Section 4.4 (assuming the Skolem–Mahler–Lech theorem `[D, Theorem 1.1]`), the root choices of Section 5.2, and the counting bounds in (25) given fixed-point counts. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
-
-## How to Verify
-
-From the repository root:
-
-```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-(cd lean && bash scripts/check.sh)
-```
-
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+Lean 4 source: https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 33 of 40 checked statements are proved unconditionally (Theorem A in dimension one and its reductions, root choices and period-connectivity steps in Section 5.2, counting bounds of display 25 given fixed-point counts, and elementary algebraic and orbit steps in Sections 1–5), and 7 (Lemma 4.2 and the local return test along one progression in Section 4.4, together with the multiplier-consequence step of Lemma 2.1, local linearization in Lemma 4.1, the nondense-orbit deduction of Lemma 2.2, and the progression-density and final assembly implications of Section 5.4) are proved from the characteristic-zero Skolem–Mahler–Lech theorem cited from Derksen, 2007, Theorem 1.1 for the first two and, for the other five, unformalized premises established in the paper's own text: multiplier independence from Lemma 2.1, the subvariety dimension bound of Lemma 2.2, orbit density in Section 5.4, and the progression inputs from Theorem B and Lemma 1.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem A in dimension at least two, Theorem B, Lemmas 1.1, 2.1, 2.2, and 3.1, Propositions 3.2, 5.1, and 5.2, Corollary 3.3, and the moduli, coordinate-chart, and monodromy arguments are not formalized as stated.
 
 ## License
 

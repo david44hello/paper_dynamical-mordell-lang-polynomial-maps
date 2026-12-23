@@ -24,22 +24,32 @@
 \subjclass[2020]{Primary 37P55; Secondary 37P05, 37P35, 11B37}
 \keywords{dynamical Mordell--Lang conjecture, polynomial maps, very general endomorphisms, orbit density, Skolem--Mahler--Lech theorem, periodic points, monodromy}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25319865}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/PIGGT.NQVNO}{mathpreprints.org/PIGGT.NQVNO}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
 For every dimension $n$ and every degree $d$ at least two, we prove the dynamical Mordell--Lang conjecture for a very general polynomial self-map of complex affine $n$-space. In fact every infinite subset of any single orbit is Zariski dense. The starting point and the subvariety are arbitrary, with no independence from the coefficients. More generally, suppose the leading forms induce a very general endomorphism at infinity and the polynomial map varies in moduli over the field of those forms. Then the return times to every closed subvariety are a finite union of arithmetic progressions and a finite set.
 
-The polynomial locus has a totally invariant hyperplane, so the theorem for generic projective endomorphisms does not apply to the ambient map. We use it on the space of directions. At a place of escape, the normal coordinate contracts superexponentially. Near a periodic direction we linearize the tangential dynamics over a power series ring and apply the Skolem--Mahler--Lech theorem to the first nonzero coefficient. If no place sees escape, the orbit lies in a bounded space of sections. The finite equivalence relation defined by evaluation then descends to the constants in the dense case. A monodromy argument for affine periodic points rules out proper periodic subvarieties of positive dimension for the very general map. Key steps of the proofs are verified in Lean.\footnotemark
+The polynomial locus has a totally invariant hyperplane, so the theorem for generic projective endomorphisms does not apply to the ambient map. We use it on the space of directions. At a place of escape, the normal coordinate contracts superexponentially. Near a periodic direction we linearize the tangential dynamics over a power series ring and apply the Skolem--Mahler--Lech theorem to the first nonzero coefficient. If no place sees escape, the orbit lies in a bounded space of sections. The finite equivalence relation defined by evaluation then descends to the constants in the dense case. A monodromy argument for affine periodic points rules out proper periodic subvarieties of positive dimension for the very general map.\footnotemark[2]
 \end{abstract}
-\footnotetext{Lean 4 verifies selected steps of the proofs. Theorem A is proved in dimension one and stated, but not proved, in higher dimensions; Theorem B is not formalized. Checked with lake comparator using nanoda 0.4.32. The verified steps include Lemma 4.1, Lemma 4.2 and the test along one progression in Section 4.4 (both assuming the Skolem--Mahler--Lech theorem [D, Theorem 1.1]), the root choices of Section 5.2, and the counting bounds in (25) given the fixed-point counts. Lean source: \url{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 08:05 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25319865}{doi:10.5281/zenodo.25319865} (latest \href{https://doi.org/10.5281/zenodo.25319864}{25319864}) $\cdot$ \href{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03341}{Hexagon 2612.03341}
+\item \textbf{2026-12-23, 11:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25563227}{doi:10.5281/zenodo.25563227} $\cdot$ \href{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_dynamical-mordell-lang-polynomial-maps/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 33 of 40 checked statements are proved unconditionally (Theorem~A in dimension one and its reductions, root choices and period-connectivity steps in~Section~5.2, counting bounds of display~25 given fixed-point counts, and elementary algebraic and orbit steps in~Sections~1--5), and 7 (Lemma~4.2 and the local return test along one progression in~Section~4.4, together with the multiplier-consequence step of~Lemma~2.1, local linearization in~Lemma~4.1, the nondense-orbit deduction of~Lemma~2.2, and the progression-density and final assembly implications of~Section~5.4) are proved from the characteristic-zero Skolem--Mahler--Lech theorem cited from~\cite{D} Theorem~1.1 for the first two and, for the other five, unformalized premises established in the paper's own text: multiplier independence from~Lemma~2.1, the subvariety dimension bound of~Lemma~2.2, orbit density in~Section~5.4, and the progression inputs from~Theorem~B and~Lemma~1.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~A in dimension at least two, Theorem~B, Lemmas~1.1, 2.1, 2.2, and~3.1, Propositions~3.2, 5.1, and~5.2, Corollary~3.3, and the moduli, coordinate-chart, and monodromy arguments are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -452,7 +462,7 @@ Take coefficients algebraically independent over \(\overline{\mathbb Q}\). Every
 By Theorem B and Lemma 1.1, infinitely many visits of an infinite orbit to a proper closed set would include an entire such progression. This proves finiteness of the visits. The closure of any infinite subset of the orbit must therefore be all of affine space. The finite-orbit case and dimension one were dealt with in \S{}1. \qed
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \renewcommand{\refname}{References: proof inputs}
 \begin{thebibliography}{YZ1}
